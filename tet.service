@@ -1,0 +1,17 @@
+# For systemd: README.md, "As a service". Everything is in /srv/tet, the home of the user tet.
+[Unit]
+Description=Hangame Tetris
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=tet
+WorkingDirectory=/srv/tet/tet-pcbang
+ExecStart=/srv/tet/tet-pcbang/pcbang run --tls-cert /srv/tet/tls/fullchain.pem --tls-key /srv/tet/tls/privkey.pem
+# port 443 without being root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
