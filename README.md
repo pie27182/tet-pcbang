@@ -51,6 +51,9 @@ Then the game is at https://play.example.org and the web site at https://play.ex
 server. `Tet4.exe` comes by the ports 10455 and 15000 to 15010. All of them and 443 have to be open. Only root and the
 service below may listen on 443; `--web-port 8080` takes another port, and `--site FOLDER` another web site.
 
+`art` also fetches the pictures of the original web site, once, and keeps them in `original-site/`: keep a copy of it, or
+put yours there, and nothing is fetched.
+
 Without the two `--tls-` options it listens for this computer only, to try it: `./pcbang new 127.0.0.1`, then
 http://localhost:8080. `git pull && ./pcbang update` gets what is new. What players have is in `place/`: keep a copy of
 it, and the key to yourself.
