@@ -34,8 +34,8 @@ Each is a repository of its own, `tet-` and its name, and does one thing. It use
 
 ## Play
 
-- In the browser: open the address of a server, such as https://tet4server.duckdns.org. It shows the web site: log in or sign up there, and
-  press PLAY.
+- In the browser: open the address of a server, such as https://tet4server.duckdns.org. It shows the web site: log in there, with a new
+  ID or your own, and press PLAY.
 - With the original: [download the launcher](https://github.com/pie27182/tet-launch/releases/latest).
 
 ## Keep a server
