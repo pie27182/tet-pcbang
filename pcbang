@@ -21,7 +21,7 @@ command=${1:-}
 case $command in
 install)
     mkdir -p parts
-    for part in $parts web art "$@"; do get "$part"; done
+    for part in $parts web art site "$@"; do get "$part"; done
     ;;
 update)
     for part in parts/*; do get "${part#parts/}"; done
@@ -38,11 +38,13 @@ new)
     echo "$key $1:15010" | tee place/places
     ;;
 run)
-    host=127.0.0.1
-    case " $* " in *" --tls-cert "*) host=0.0.0.0 ;; esac
-    web=
+    host=127.0.0.1 port=
+    case " $* " in *" --tls-cert "*) host=0.0.0.0 port=443 ;; esac
+    web= site=
     [ ! -d parts/web/page/game ] || web=parts/web/page
-    exec python3 -m gate place --host "$host" ${web:+--web "$web"} "$@"
+    [ ! "$web" ] || [ ! -d parts/site ] || site=parts/site
+    exec python3 -m gate place --host "$host" ${port:+--web-port "$port"} \
+        ${web:+--web "$web"} ${site:+--site "$site"} "$@"
     ;;
 admin)
     exec python3 -m gate.admin --place place "$@"

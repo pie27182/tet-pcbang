@@ -46,7 +46,7 @@ For all parts. What a part is for, and what does not belong into it, is at the t
 
 ## More than one part at a time
 
-    ./pcbang install bot launch site        all parts into parts/, each a git repository
+    ./pcbang install bot launch             all parts into parts/, each a git repository
     cd parts/naegong && git switch -c mine  change something; the others use it at once
     ./pcbang test naegong bang gate         the part and those that use it; no name: all
     ./pcbang run                            http://localhost:8080

@@ -34,7 +34,7 @@ Each is a repository of its own, `tet-` and its name, and does one thing. It use
 
 ## Play
 
-- In the browser: open the address of a server.
+- In the browser: open the address of a server, such as https://tet4server.duckdns.org. Its web site is at `/site/`.
 - With the original: [download the launcher](https://github.com/pie27182/tet-launch/releases/latest).
 
 ## Keep a server
@@ -47,14 +47,39 @@ On Linux with Python 3.10 or later, git and, for browsers, a copy of the origina
     ./pcbang new play.example.org           a key, and the line for the others
     ./pcbang run --tls-cert cert.pem --tls-key key.pem
 
-Without the last two options it listens for this computer only, to try it: `./pcbang new 127.0.0.1`.
-`./pcbang update` gets what is new. What players have is in `place/`: keep a copy of it, and the key to yourself.
+Then the game is at https://play.example.org and the web site at https://play.example.org/site/, with no other web
+server. `Tet4.exe` comes by the ports 10455 and 15000 to 15010. All of them and 443 have to be open. Only root and the
+service below may listen on 443; `--web-port 8080` takes another port, and `--site FOLDER` another web site.
+
+Without the two `--tls-` options it listens for this computer only, to try it: `./pcbang new 127.0.0.1`, then
+http://localhost:8080. `git pull && ./pcbang update` gets what is new. What players have is in `place/`: keep a copy of
+it, and the key to yourself.
 
 `./pcbang admin` has the commands of the operator, such as gifts and news.
 
 To join others, give them your line. Everybody puts the same lines into `place/places`, in the same order, and the
 servers find each other. Take only people whom you trust: a server says who won the games there. [bang] and [gate]
 say more, also about ports.
+
+### As a service
+
+It starts with the computer, and certbot renews the certificate. With the folder above in `/srv/tet`, the home of a user
+`tet`, and as root:
+
+    NAME=play.example.org
+    cp /srv/tet/tet-pcbang/tet.service /etc/systemd/system/ && systemctl daemon-reload
+    certbot certonly --standalone -d $NAME
+    cat > /etc/letsencrypt/renewal-hooks/deploy/tet.sh <<END
+    #!/bin/sh
+    install -d -o tet -m 700 /srv/tet/tls
+    install -o tet -m 600 /etc/letsencrypt/live/$NAME/fullchain.pem /etc/letsencrypt/live/$NAME/privkey.pem /srv/tet/tls
+    systemctl try-restart tet
+    END
+    chmod +x /etc/letsencrypt/renewal-hooks/deploy/tet.sh && /etc/letsencrypt/renewal-hooks/deploy/tet.sh
+    systemctl enable --now tet
+
+Certbot needs port 80 for a moment each time, so it has to be open and nothing else may use it. The server starts again
+with a new certificate, about every two months, and games that are going on then are lost.
 
 ## Seasons and events
 
