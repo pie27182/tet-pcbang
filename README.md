@@ -34,7 +34,8 @@ Each is a repository of its own, `tet-` and its name, and does one thing. It use
 
 ## Play
 
-- In the browser: open the address of a server, such as https://tet4server.duckdns.org. Its web site is at `/site/`.
+- In the browser: open the address of a server, such as https://tet4server.duckdns.org. It shows the web site: log in there, with a new
+  ID or your own, and press PLAY.
 - With the original: [download the launcher](https://github.com/pie27182/tet-launch/releases/latest).
 
 ## Keep a server
@@ -47,7 +48,7 @@ On Linux with Python 3.10 or later, git and, for browsers, a copy of the origina
     ./pcbang new play.example.org           a key, and the line for the others
     ./pcbang run --tls-cert cert.pem --tls-key key.pem
 
-Then the game is at https://play.example.org and the web site at https://play.example.org/site/, with no other web
+Then the web site is at https://play.example.org and the game at https://play.example.org/play/, with no other web
 server. `Tet4.exe` comes by the ports 10455 and 15000 to 15010. All of them and 443 have to be open. Only root and the
 service below may listen on 443; `--web-port 8080` takes another port, and `--site FOLDER` another web site.
 
