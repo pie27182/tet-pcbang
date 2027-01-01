@@ -87,18 +87,17 @@ with a new certificate, about every two months, and games that are going on then
 
 ### Bots
 
-So that somebody is always there to play with. A bot waits in the lobby until you whisper to it where to go, stays in that
-room when all others have gone, starts as soon as somebody comes in, and plays about as well as that player. Needs Python
-3.11 or later. As root, with the service above:
+So that somebody is always there to play with. A bot waits in the lobby for an invitation, or in a room of its own
+for whoever comes in, and plays about as well as that player. Needs Python 3.11 or later. As root, with the service above:
 
     runuser -u tet -- /srv/tet/tet-pcbang/pcbang install bot
     cp /srv/tet/tet-pcbang/tet-bot@.service /etc/systemd/system/ && systemctl daemon-reload
     systemctl enable --now tet-bot@Robo1 tet-bot@Robo2
 
 The name after the `@` is its nickname, 3 to 12 letters and digits, which nobody has on any of the servers. It makes its
-account by itself. Then in the game, on the channel of this server: `/w Robo1 create`, or `/w Robo1 join 3`. `/w Robo1 release`
-leaves it there for everybody: it stays in the room, and whoever whispers to it next tells it what to do, until that
-player releases it, too, or has left. [bot] has the other commands. Options for all bots can be in `place/bots`; with
+account by itself. In the game, on the channel of this server, everybody can have it as a friend and invite it to a room.
+To give it a room of its own, where it waits for whoever comes: `/w Robo1 create`, then `/w Robo1 release`, so that others can
+tell it what to do, too. [bot] has the other commands. Options for all bots can be in `place/bots`; with
 `--controller NICKNAME` there they listen to you alone.
 
 `systemctl status 'tet-bot@*'` shows them, `systemctl disable --now tet-bot@Robo2` takes one away. They start again with the
