@@ -1,6 +1,7 @@
 #!/bin/sh
 # pcbang install [PART...] | update | art GAME_FOLDER [SEASON_FOLDER] | new HOST | run [OPTIONS OF gate]
-#        | admin [COMMAND OF gate.admin] | test [PART...]: keeps a server in this folder, and works on it
+#        | bot NAME [OPTIONS OF bot] | admin [COMMAND OF gate.admin] | test [PART...]:
+#        keeps a server in this folder, and works on it
 set -eu
 cd "$(dirname "$0")"
 from=${TET_FROM:-https://github.com/pie27182}
@@ -46,6 +47,17 @@ run)
     exec python3 -m gate place --host "$host" ${port:+--web-port "$port"} \
         ${web:+--web "$web"} ${site:+--site "$site"} "$@"
     ;;
+bot)
+    name=${1:?a name for it, 3 to 12 letters and digits}
+    shift
+    [ -d parts/bot ] || { echo "first: ./pcbang install bot"; exit 1; }
+    key=$(python3 -c 'import gibo; print(gibo.public(gibo.read_key("place/key")))')
+    host=$(sed -n "s/^$key \(.*\):[0-9]*$/\1/p" place/places)
+    case $host in 127.*|localhost) set -- --local-plaintext "$@" ;; esac
+    export PYTHONPATH="$PYTHONPATH$PWD/parts/bot"
+    exec python3 -m bot --host "$host" --account "$(echo "$name" | tr A-Z a-z)" --nick "$name" \
+        $(cat place/bots 2>/dev/null) "$@"          # options for all of them
+    ;;
 admin)
     exec python3 -m gate.admin --place place "$@"
     ;;
@@ -60,7 +72,7 @@ test)
     done
     ;;
 *)
-    sed -n '2,3s/^# //p' "$0"
+    sed -n '2,4s/^# //p' "$0"
     exit 1
     ;;
 esac
