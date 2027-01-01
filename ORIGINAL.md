@@ -2,7 +2,8 @@
 
 What the new parts lean on. *client*: read in `Tet4.exe`. *site*: pages of tetris.hangame.com in the
 copy of January 2012 (`tetris-season2-20120125`), with the day the Wayback Machine took them.
-*press*: found on the web. The full rules and the protocol are in tet4-server's `docs/`.
+*press*: found on the web. The full rules are in [tet-naegong](https://github.com/pie27182/tet-naegong/blob/main/RULES.md),
+the protocol is in [tet-hgwire](https://github.com/pie27182/tet-hgwire/blob/main/PROTOCOL.md).
 
 | Fact | Source | Used in |
 |---|---|---|
@@ -20,6 +21,10 @@ copy of January 2012 (`tetris-season2-20120125`), with the day the Wayback Machi
 | A combo of 10 or 13, a thousand or ten thousand wins open an emblem and a title | client, its pictures | `naegong`: missions |
 | Who clears two lines at once with a Happy Cube in them wins it, and a hammer opens it | client | `naegong` |
 | The profile shows a school, and the player's place in it | client, 0x0047C1D0 | `gate` |
+| 타임이벤트: every evening from 8 to 11 twice the 내공 or twice the TP, as the player chose | client, `Images/event_5month/popup_02.PNG`, `Tet4Channel/images/popup/doubleevent/` | `naegong`: events |
+| 타임서비스: at the same hours 2 to 4 times the 내공 by a throw of darts; later 1.2 to 3 times and more TP, by the games of the day, 10 to 60 | client, `Images/timeservice/PopupTimeServiceBG.png`, `…BG3.png`, `PieBoard.png` | |
+| For the lunar new year, 10 to 24 February, fifty games brought emblems and a title for 0 TP | client, `Tet4Channel/images/Event/1223_Popup.png`, `ShopDataList.xml` | `naegong`: goods of events |
+| A click on a poster in the shop does what a text file says: nothing, a web page, or an offer | client, `Shop/Banner/BannerAction.ini`, 0x0052A3F0 | `art`: seasons |
 | Friends and whispers were with Hangame's messenger, `gms.hangame.com` | client, `CasualComm.dll`, 0x004D4D90 | `launch` and `gate` |
 
 **The date of Season 2.** The copy's README says 19 November 2011. NHN's own
