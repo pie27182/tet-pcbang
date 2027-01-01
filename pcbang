@@ -1,11 +1,13 @@
 #!/bin/sh
-# pcbang install | update | art GAME_FOLDER | new HOST | run [OPTIONS OF gate]: keeps a server in this folder
+# pcbang install [PART...] | update | art GAME_FOLDER [SEASON_FOLDER] | new HOST | run [OPTIONS OF gate]
+#        | admin [COMMAND OF gate.admin] | test [PART...]: keeps a server in this folder, and works on it
 set -eu
 cd "$(dirname "$0")"
 from=${TET_FROM:-https://github.com/pie27182}
 parts="mino hgwire gibo naegong bang gate"
 
 get() {         # a repository, or what is new in it
+    echo "$1"
     if [ -d "parts/$1" ]; then git -C "parts/$1" pull --quiet --ff-only
     else git clone --quiet --depth 1 "$from/tet-$1" "parts/$1"; fi
 }
@@ -14,32 +16,49 @@ get() {         # a repository, or what is new in it
 PYTHONPATH=$(for part in $parts; do printf '%s:' "$PWD/parts/$part"; done)
 export PYTHONPATH
 
-case ${1:-} in
-install | update)
+command=${1:-}
+[ $# = 0 ] || shift
+case $command in
+install)
     mkdir -p parts
-    for part in $parts web art; do echo "$part"; get "$part"; done
+    for part in $parts web art "$@"; do get "$part"; done
+    ;;
+update)
+    for part in parts/*; do get "${part#parts/}"; done
     ;;
 art)
     python3 -c "import PIL" || { echo "install Pillow first: python3-pil"; exit 1; }
-    python3 parts/art/convert.py "${2:?the folder of the game}" parts/web/page
+    python3 parts/art/convert.py "${1:?the folder of the game}" parts/web/page ${2:+"$2"}
     ;;
 new)
-    : "${2:?the address by which others reach this server}"
+    : "${1:?the address by which others reach this server}"
     [ ! -e place ] || { echo "there is a place already"; exit 1; }
     (umask 077; mkdir place)
     key=$(python3 -m gibo key place/key)
-    echo "$key $2:15010" | tee place/places
+    echo "$key $1:15010" | tee place/places
     ;;
 run)
-    shift
     host=127.0.0.1
     case " $* " in *" --tls-cert "*) host=0.0.0.0 ;; esac
     web=
     [ ! -d parts/web/page/game ] || web=parts/web/page
     exec python3 -m gate place --host "$host" ${web:+--web "$web"} "$@"
     ;;
+admin)
+    exec python3 -m gate.admin --place place "$@"
+    ;;
+test)
+    [ $# != 0 ] || set -- $(ls parts)
+    for part; do
+        echo "== $part"
+        (cd "parts/$part"; case $part in
+            web | site) node --test ;;
+            *) python3 -m unittest ;;
+        esac)
+    done
+    ;;
 *)
-    sed -n '2s/^# //p' "$0"
+    sed -n '2,3s/^# //p' "$0"
     exit 1
     ;;
 esac
