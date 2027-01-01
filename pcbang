@@ -1,0 +1,45 @@
+#!/bin/sh
+# pcbang install | update | art GAME_FOLDER | new HOST | run [OPTIONS OF gate]: keeps a server in this folder
+set -eu
+cd "$(dirname "$0")"
+from=${TET_FROM:-https://github.com/pie27182}
+parts="mino hgwire gibo naegong bang gate"
+
+get() {         # a repository, or what is new in it
+    if [ -d "parts/$1" ]; then git -C "parts/$1" pull --quiet --ff-only
+    else git clone --quiet --depth 1 "$from/tet-$1" "parts/$1"; fi
+}
+
+# The parts are used where they are, and need nothing but Python.
+PYTHONPATH=$(for part in $parts; do printf '%s:' "$PWD/parts/$part"; done)
+export PYTHONPATH
+
+case ${1:-} in
+install | update)
+    mkdir -p parts
+    for part in $parts web art; do echo "$part"; get "$part"; done
+    ;;
+art)
+    python3 -c "import PIL" || { echo "install Pillow first: python3-pil"; exit 1; }
+    python3 parts/art/convert.py "${2:?the folder of the game}" parts/web/page
+    ;;
+new)
+    : "${2:?the address by which others reach this server}"
+    [ ! -e place ] || { echo "there is a place already"; exit 1; }
+    (umask 077; mkdir place)
+    key=$(python3 -m gibo key place/key)
+    echo "$key $2:15010" | tee place/places
+    ;;
+run)
+    shift
+    host=127.0.0.1
+    case " $* " in *" --tls-cert "*) host=0.0.0.0 ;; esac
+    web=
+    [ ! -d parts/web/page/game ] || web=parts/web/page
+    exec python3 -m gate place --host "$host" ${web:+--web "$web"} "$@"
+    ;;
+*)
+    sed -n '2s/^# //p' "$0"
+    exit 1
+    ;;
+esac
