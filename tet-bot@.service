@@ -1,0 +1,19 @@
+# For systemd: README.md, "Bots". The name after the @ is the bot's.
+[Unit]
+Description=Hangame Tetris: the bot %i
+After=tet.service
+# stops and starts with the server
+PartOf=tet.service
+StartLimitIntervalSec=0
+
+[Service]
+User=tet
+WorkingDirectory=/srv/tet/tet-pcbang
+ExecStart=/srv/tet/tet-pcbang/pcbang bot %i
+# the server goes first
+Nice=10
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=tet.service

@@ -85,6 +85,25 @@ It starts with the computer, and certbot renews the certificate. With the folder
 Certbot needs port 80 for a moment each time, so it has to be open and nothing else may use it. The server starts again
 with a new certificate, about every two months, and games that are going on then are lost.
 
+### Bots
+
+So that somebody is always there to play with. A bot waits in the lobby until you whisper to it where to go, stays in that
+room when all others have gone, starts as soon as somebody comes in, and plays about as well as that player. Needs Python
+3.11 or later. As root, with the service above, and your nickname for `NICKNAME`:
+
+    runuser -u tet -- /srv/tet/tet-pcbang/pcbang install bot
+    echo "--controller NICKNAME" > /srv/tet/tet-pcbang/place/bots
+    cp /srv/tet/tet-pcbang/tet-bot@.service /etc/systemd/system/ && systemctl daemon-reload
+    systemctl enable --now tet-bot@Robo1 tet-bot@Robo2
+
+The name after the `@` is its nickname, 3 to 12 letters and digits, which nobody has on any of the servers. It makes its
+account by itself. In `place/bots` are options for all bots; with this one they listen to you alone. Then in the game, on
+the channel of this server: `/w Robo1 create`, or `/w Robo1 follow` to have it come after you. [bot] has the other commands.
+
+`systemctl status 'tet-bot@*'` shows them, `systemctl disable --now tet-bot@Robo2` takes one away. They start again with the
+server, so `./pcbang update` and a restart of `tet` is all for them, too; but then they are in the lobby and have to be
+told again. Without the service: `./pcbang bot Robo1`.
+
 ## Seasons and events
 
 Without them everything is as in the original.
