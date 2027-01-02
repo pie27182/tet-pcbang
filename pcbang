@@ -22,13 +22,15 @@ command=${1:-}
 case $command in
 install)
     mkdir -p parts
-    for part in $parts web art site "$@"; do get "$part"; done
+    for part in $parts launch web art site "$@"; do get "$part"; done
     ;;
 update)
     for part in parts/*; do get "${part#parts/}"; done
     ;;
 art)
     python3 -c "import PIL" || { echo "install Pillow first: python3-pil"; exit 1; }
+    [ -d parts/launch ] || get launch               # the English words on the pictures
+    export PYTHONPATH="$PYTHONPATH$PWD/parts/launch"
     python3 parts/art/convert.py "${1:?the folder of the game}" parts/web/page ${2:+"$2"}
     ;;
 new)
