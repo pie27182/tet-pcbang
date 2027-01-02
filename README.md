@@ -66,6 +66,14 @@ To join others, give them your line. Everybody puts the same lines into `place/p
 servers find each other. Take only people whom you trust: a server says who won the games there. [bang] and [gate]
 say more, also about ports.
 
+**One shared channel.** After updating every Gate, put `1` on its own line in `place/arenas` on each
+Gate host and restart the services. Use more numbered lines for more channels. To prefer a host for
+a channel, put its public peer key after the number. The same file can place several channels on
+one host, and a surviving Gate can take over any configured channel. Allow its lobby and room
+ports through the firewall on every Gate. Use a separate peer port if the channel ports overlap it.
+Keep the addresses of surviving sites available to players, or put them behind a shared entry point.
+See [shared channel placement][arenas] for reconnecting and partition behavior.
+
 ### As a service
 
 It starts with the computer, and certbot renews the certificate. With the folder above in `/srv/tet`, the home of a user
@@ -139,4 +147,5 @@ of these repositories.
 [art]: https://github.com/pie27182/tet-art
 [bot]: https://github.com/pie27182/tet-bot
 [site]: https://github.com/pie27182/tet-site
+[arenas]: https://github.com/pie27182/tet-gate#shared-channel-placement
 [seasons]: https://github.com/pie27182/tet-art/tree/main/seasons
