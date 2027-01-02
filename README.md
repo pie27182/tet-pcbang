@@ -45,7 +45,7 @@ On Linux with Python 3.10 or later, git and, for browsers, a copy of the origina
     git clone https://github.com/pie27182/tet-pcbang && cd tet-pcbang
     ./pcbang install                        everything into this folder
     ./pcbang art /path/to/the/game          for browsers
-    ./pcbang new play.example.org           a key, and the line for the others
+    ./pcbang new play.example.org           the first server; to come to others see below
     ./pcbang run --tls-cert cert.pem --tls-key key.pem
 
 Then the web site is at https://play.example.org and the game at https://play.example.org/play/, with no other web
@@ -62,17 +62,36 @@ What players have is in `place/`: keep a copy of it, and the key to yourself.
 
 `./pcbang admin` has the commands of the operator, such as gifts and news.
 
-To join others, give them your line. Everybody puts the same lines into `place/places`, in the same order, and the
-servers find each other. Take only people whom you trust: a server says who won the games there. [bang] and [gate]
-say more, also about ports.
+### More servers
 
-**One shared channel.** After updating every Gate, put `1` on its own line in `place/arenas` on each
-Gate host and restart the services. Use more numbered lines for more channels. To prefer a host for
-a channel, put its public peer key after the number. The same file can place several channels on
-one host, and a surviving Gate can take over any configured channel. Allow its lobby and room
-ports through the firewall on every Gate. Use a separate peer port if the channel ports overlap it.
-Keep the addresses of surviving sites available to players, or put them behind a shared entry point.
-See [shared channel placement][arenas] for reconnecting and partition behavior.
+One line brings in a new server. On any that is there already, while it runs:
+
+    ./pcbang invite                         a line, good once and for a week: send it to one person
+
+and that person, after `install` and `art`, in place of `new`:
+
+    ./pcbang join LINE play.friend.example
+    ./pcbang run --tls-cert cert.pem --tls-key key.pem
+
+All servers hear of it, connect to the new one by themselves, and it gets everything that they have. Nobody keeps a list.
+Each server was let in by another, back to the first, and `./pcbang places` shows it.
+
+- **The first one is gone?** Nothing has to be done. What it has signed stays true, the next one takes over the channel, and
+  each server may still invite others. If a single one is left, everything works there, and who comes back catches up.
+- **One channel for all.** Players of all servers meet in it. It is with the server that came first of those that are
+  there. The next channel is shown when 1,500 are in.
+- **Invite only whom you trust.** A server says who won the games there, and with its records one can try passwords.
+  So there is no way in without an invitation.
+- **Somebody cheats, or is gone for good?** `./pcbang doubt PLACE`: it is out, and whom it let in. With a day after it, such as
+  `2027-02-01`, what it has sealed since then does not count either. This holds if it came in through you, directly or not.
+  Otherwise it holds once most of those say so whom the same server let in, two at least. `./pcbang trust PLACE` takes it back.
+- **Another address?** `./pcbang move new.example.org`, and the others hear it.
+
+Keep a copy of `place/key` of the first server somewhere safe. With that alone in `place/`, and an invitation from any
+other, `join` brings it back as what it was, with all the records. Who steals the key can throw out everybody. Servers from before, with the same lines in `place/places`, go on as they are: they have all been there
+from the start. `place/arenas` is not needed any more. Update all of them before the first invitation.
+
+[bang] has the rules and why they are so, [gate] the ports.
 
 ### As a service
 
@@ -147,5 +166,4 @@ of these repositories.
 [art]: https://github.com/pie27182/tet-art
 [bot]: https://github.com/pie27182/tet-bot
 [site]: https://github.com/pie27182/tet-site
-[arenas]: https://github.com/pie27182/tet-gate#shared-channel-placement
 [seasons]: https://github.com/pie27182/tet-art/tree/main/seasons
