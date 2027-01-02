@@ -1,5 +1,6 @@
 #!/bin/sh
-# pcbang install [PART...] | update | art GAME_FOLDER [SEASON_FOLDER] | new HOST | run [OPTIONS OF gate]
+# pcbang install [PART...] | update | art GAME_FOLDER [SEASON_FOLDER] | new HOST | join INVITATION HOST
+#        | run [OPTIONS OF gate] | invite | places | doubt PLACE [YYYY-MM-DD] | trust PLACE | move HOST
 #        | bot NAME [OPTIONS OF bot] | admin [COMMAND OF gate.admin] | test [PART...]:
 #        keeps a server in this folder, and works on it
 set -eu
@@ -11,6 +12,11 @@ get() {         # a repository, or what is new in it
     echo "$1"
     if [ -d "parts/$1" ]; then git -C "parts/$1" pull --quiet --ff-only
     else git clone --quiet --depth 1 "$from/tet-$1" "parts/$1"; fi
+}
+
+make_key() {    # unless one is there, from a copy
+    [ ! -e "place/$1" ] || { echo "there is a place already"; exit 1; }
+    [ -e place/key ] || { (umask 077; mkdir -p place); python3 -m gibo key place/key > /dev/null; }
 }
 
 # The parts are used where they are, and need nothing but Python.
@@ -35,10 +41,19 @@ art)
     ;;
 new)
     : "${1:?the address by which others reach this server}"
-    [ ! -e place ] || { echo "there is a place already"; exit 1; }
-    (umask 077; mkdir place)
-    key=$(python3 -m gibo key place/key)
-    echo "$key $1:15010" | tee place/places
+    make_key key
+    python3 -m bang found place "$1:15010"
+    ;;
+join)
+    : "${1:?the invitation}" "${2:?the address by which others reach this server}"
+    make_key places
+    python3 -m bang join place "$1" "$2:15010" && python3 -m bang places place
+    ;;
+invite | places | doubt | trust)
+    exec python3 -m bang "$command" place "$@"
+    ;;
+move)
+    exec python3 -m bang move place "${1:?the new address}:15010"
     ;;
 run)
     host=127.0.0.1 port=
@@ -53,8 +68,7 @@ bot)
     name=${1:?a name for it, 3 to 12 letters and digits}
     shift
     [ -d parts/bot ] || { echo "first: ./pcbang install bot"; exit 1; }
-    key=$(python3 -c 'import gibo; print(gibo.public(gibo.read_key("place/key")))')
-    host=$(sed -n "s/^$key \(.*\):[0-9]*$/\1/p" place/places)
+    host=$(python3 -m bang places place | sed -n 's/^ *[0-9a-f]* \(.*\):[0-9]* (this one)$/\1/p')
     case $host in 127.*|localhost) set -- --local-plaintext "$@" ;; esac
     export PYTHONPATH="$PYTHONPATH$PWD/parts/bot"
     exec python3 -m bot --host "$host" --account "$(echo "$name" | tr A-Z a-z)" --nick "$name" \
@@ -74,7 +88,7 @@ test)
     done
     ;;
 *)
-    sed -n '2,4s/^# //p' "$0"
+    sed -n '2,5s/^# //p' "$0"
     exit 1
     ;;
 esac
